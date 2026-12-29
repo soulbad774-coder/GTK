@@ -1,58 +1,52 @@
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-const canvas = document.querySelector('#world');
-const hint = document.querySelector('#hint');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9db8b0);
-scene.fog = new THREE.Fog(0x9db8b0, 24, 105);
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .1, 220);
-camera.position.set(0, 5.5, 12);
-const renderer = new THREE.WebGLRenderer({canvas, antialias: matchMedia('(max-width: 700px)').matches === false, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
-
+const $ = s => document.querySelector(s);
+const canvas=$('#world'), hint=$('#hint'), menu=$('#menu');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9db8b0);
+scene.fog=new THREE.Fog(0x9db8b0,24,105);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,220);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:matchMedia('(max-width:700px)').matches===false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 scene.add(new THREE.HemisphereLight(0xd9efff,0x354b3b,2));
-const sun = new THREE.DirectionalLight(0xffe3b4,3.1); sun.position.set(-12,20,8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
-
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x536b50,roughness:1}));
-ground.rotation.x=-Math.PI/2; ground.position.y=-.15; ground.receiveShadow=true; scene.add(ground);
-
-// Layered procedural ridgelines create a lightweight Kashmir valley silhouette.
-function ridge(z, height, color, width, seed){
- const points=[]; for(let i=0;i<=32;i++){const x=-width/2+i*width/32; const y=height*(.35+Math.abs(Math.sin(i*.37+seed))*.45+Math.abs(Math.cos(i*.17+seed*2))*.2); points.push(new THREE.Vector2(x,y));}
- const shape=new THREE.Shape(); shape.moveTo(points[0].x,0); points.forEach(p=>shape.lineTo(p.x,p.y)); shape.lineTo(width/2,0); shape.closePath();
- const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,32),new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide})); mesh.position.set(0,0,z); scene.add(mesh);
-}
-ridge(-28,19,0x536b66,100,2); ridge(-42,27,0x718b83,115,4); ridge(-58,34,0xa7b9b0,130,7);
-
-// Lake and shoreline.
-const lake=new THREE.Mesh(new THREE.PlaneGeometry(75,25),new THREE.MeshStandardMaterial({color:0x477f83,roughness:.22,metalness:.18})); lake.rotation.x=-Math.PI/2; lake.position.set(0,.02,-12); scene.add(lake);
-const shore=new THREE.Mesh(new THREE.BoxGeometry(78,.16,1.6),new THREE.MeshStandardMaterial({color:0x9a9878})); shore.position.set(0,.04,1); scene.add(shore);
-
-// Pine trees, instanced for performance.
-const trunkGeo=new THREE.CylinderGeometry(.09,.15,1,5), crownGeo=new THREE.ConeGeometry(.72,2.2,6);
-const trunkMat=new THREE.MeshStandardMaterial({color:0x594633}), crownMat=new THREE.MeshStandardMaterial({color:0x244b38});
-const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,180), crowns=new THREE.InstancedMesh(crownGeo,crownMat,180);
-const dummy=new THREE.Object3D();
-for(let i=0;i<180;i++){const x=(Math.random()-.5)*90,z=5+Math.random()*55;if(Math.abs(x)<7&&z<24)continue;const h=.8+Math.random()*.8;dummy.position.set(x,h*.5,z);dummy.scale.set(1,h,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+1;dummy.scale.setScalar(.7+Math.random()*.5);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);}
-scene.add(trunks,crowns);
-
-// Simple player marker for the first playable movement prototype.
+const sun=new THREE.DirectionalLight(0xffe3b4,3.1);sun.position.set(-12,20,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x536b50,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.15;ground.receiveShadow=true;scene.add(ground);
+function ridge(z,height,color,width,seed){const points=[];for(let i=0;i<=32;i++){const x=-width/2+i*width/32,y=height*(.35+Math.abs(Math.sin(i*.37+seed))*.45+Math.abs(Math.cos(i*.17+seed*2))*.2);points.push(new THREE.Vector2(x,y));}const shape=new THREE.Shape();shape.moveTo(points[0].x,0);points.forEach(p=>shape.lineTo(p.x,p.y));shape.lineTo(width/2,0);shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,32),new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide}));mesh.position.set(0,0,z);scene.add(mesh);}
+ridge(-28,19,0x536b66,100,2);ridge(-42,27,0x718b83,115,4);ridge(-58,34,0xa7b9b0,130,7);
+const lake=new THREE.Mesh(new THREE.PlaneGeometry(75,25),new THREE.MeshStandardMaterial({color:0x477f83,roughness:.22,metalness:.18}));lake.rotation.x=-Math.PI/2;lake.position.set(0,.02,-12);scene.add(lake);
+const shore=new THREE.Mesh(new THREE.BoxGeometry(78,.16,1.6),new THREE.MeshStandardMaterial({color:0x9a9878}));shore.position.set(0,.04,1);scene.add(shore);
+const trunkGeo=new THREE.CylinderGeometry(.09,.15,1,5),crownGeo=new THREE.ConeGeometry(.72,2.2,6),trunkMat=new THREE.MeshStandardMaterial({color:0x594633}),crownMat=new THREE.MeshStandardMaterial({color:0x244b38});
+const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,180),crowns=new THREE.InstancedMesh(crownGeo,crownMat,180),dummy=new THREE.Object3D();
+for(let i=0;i<180;i++){const x=(Math.random()-.5)*90,z=5+Math.random()*55;if(Math.abs(x)<7&&z<24)continue;const h=.8+Math.random()*.8;dummy.position.set(x,h*.5,z);dummy.scale.set(1,h,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+1;dummy.scale.setScalar(.7+Math.random()*.5);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);}scene.add(trunks,crowns);
 const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.85,4,8),new THREE.MeshStandardMaterial({color:0xc5d0c8,roughness:.8})); body.position.y=.9; body.castShadow=true; player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),new THREE.MeshStandardMaterial({color:0xb68d70})); head.position.y=1.62; player.add(head);
-player.position.set(0,0,8); scene.add(player);
-const keys=new Set(); addEventListener('keydown',e=>keys.add(e.key.toLowerCase())); addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-let started=false;
-document.querySelector('#play').addEventListener('click',()=>{started=true;hint.textContent='WASD / arrow keys to move · Drag or use mouse to look around';});
-document.querySelector('#explore').addEventListener('click',()=>{camera.position.set(0,12,25);hint.textContent='World preview · Use ENTER WORLD to control your character';});
-let yaw=0;
-addEventListener('mousemove',e=>{if(started&&e.buttons===1)yaw-=e.movementX*.003;});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
-function animate(){requestAnimationFrame(animate);const step=.13;if(started){if(keys.has('w')||keys.has('arrowup'))player.position.z-=step;if(keys.has('s')||keys.has('arrowdown'))player.position.z+=step;if(keys.has('a')||keys.has('arrowleft'))player.position.x-=step;if(keys.has('d')||keys.has('arrowright'))player.position.x+=step;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);}const target=new THREE.Vector3(player.position.x,player.position.y+2.1,player.position.z+7);const offset=new THREE.Vector3(Math.sin(yaw)*9,5.2,Math.cos(yaw)*9);camera.position.lerp(target.clone().add(offset),.07);camera.lookAt(target);renderer.render(scene,camera);}
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.85,4,8),new THREE.MeshStandardMaterial({color:0xc5d0c8,roughness:.8}));body.position.y=.9;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),new THREE.MeshStandardMaterial({color:0xb68d70}));head.position.y=1.62;player.add(head);
+player.position.set(0,0,8);scene.add(player);
+const keys=new Set(),input={x:0,y:0},clock=new THREE.Clock();
+let started=false,yaw=0,pitch=.12,stamina=100,velocityY=0,onGround=true,jumpQueued=false,sprintHeld=false,dragging=false,lastX=0,lastY=0,walkTime=0;
+addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key===' '){e.preventDefault();jumpQueued=true;}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+function begin(){started=true;menu.classList.add('hidden');$('#game-hud').classList.add('active');$('#touch-controls').classList.add('active');$('#back-menu').classList.add('active');$('.look-hint').classList.add('active');$('#world-status').textContent='WORLD ACTIVE';hint.textContent='WASD / arrows or joystick · Drag to look · Space / ↑ to jump';}
+$('#play').addEventListener('click',begin);
+$('#explore').addEventListener('click',()=>{camera.position.set(0,12,25);camera.lookAt(0,4,-20);hint.textContent='World preview · Enter the world to start exploring';});
+$('#back-menu').addEventListener('click',()=>{started=false;menu.classList.remove('hidden');$('#game-hud').classList.remove('active');$('#touch-controls').classList.remove('active');$('#back-menu').classList.remove('active');$('.look-hint').classList.remove('active');$('#world-status').textContent='WORLD PREVIEW';});
+function setSprint(v){sprintHeld=v;}const sprintBtn=$('#sprint');sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();setSprint(true);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sprintBtn.addEventListener(ev,()=>setSprint(false)));
+$('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true;});
+const zone=$('#stick-zone'),knob=$('#stick-knob');let stickId=null;
+zone.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;zone.setPointerCapture(stickId);updateStick(e);});
+zone.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e);});
+function resetStick(){stickId=null;input.x=0;input.y=0;knob.style.transform='translate(0px,0px)';}
+zone.addEventListener('pointerup',resetStick);zone.addEventListener('pointercancel',resetStick);
+function updateStick(e){const r=zone.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=34,scale=len>max?max/len:1;input.x=dx/max;input.y=dy/max;knob.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';}
+canvas.addEventListener('pointerdown',e=>{if(!started)return;dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch+dy*.002,-.12,.55);});
+canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)-input.y,right=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+input.x;let dx=right,dz=forward;const mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag;}
+const moving=mag>.08,run=(keys.has('shift')||sprintHeld)&&stamina>1&&moving,speed=run?9:4.8;
+if(started){if(run)stamina=Math.max(0,stamina-23*dt);else stamina=Math.min(100,stamina+13*dt);if(jumpQueued&&onGround){velocityY=6.3;onGround=false;}jumpQueued=false;velocityY-=17*dt;player.position.y+=velocityY*dt;if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true;}const sin=Math.sin(yaw),cos=Math.cos(yaw);player.position.x+=(dx*cos+dz*sin)*speed*dt;player.position.z+=(-dx*sin+dz*cos)*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);if(moving){player.rotation.y=Math.atan2(dx,-dz)+yaw;walkTime+=dt*(run?13:8);body.position.y=.9+Math.abs(Math.sin(walkTime))*.055;}else{body.position.y=THREE.MathUtils.lerp(body.position.y,.9,.15);}$('#stamina-fill').style.width=stamina+'%';$('#player-state').textContent=run?'SPRINTING':moving?'MOVING':onGround?'EXPLORING':'AIRBORNE';}
+const target=new THREE.Vector3(player.position.x,player.position.y+2.1,player.position.z);const distance=run?8.5:9.5,offset=new THREE.Vector3(Math.sin(yaw)*distance,4.4+pitch*5,Math.cos(yaw)*distance);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));renderer.render(scene,camera);}
 animate();
-setTimeout(()=>document.querySelector('#boot').classList.add('done'),1450);
+setTimeout(()=>$('#boot').classList.add('done'),1450);
