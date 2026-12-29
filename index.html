@@ -9,11 +9,15 @@
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
-  <div id="boot" class="boot">
-    <div class="boot-mark">GTK</div>
-    <div class="boot-name">GRAND THEFT <span>KASHMIR</span></div>
-    <div class="boot-line"><i></i></div>
-    <small>PREPARING YOUR WORLD</small>
+  <div id="boot" class="boot" aria-label="GTK loading screen">
+    <video id="intro-video" class="intro-video" autoplay muted playsinline preload="auto">
+      <source src="./src/assets/ui/gtk-loading.mp4" type="video/mp4" />
+    </video>
+    <div class="boot-shade"></div>
+    <img class="boot-logo" src="./src/assets/ui/gtk-logo.png" alt="Grand Theft Kashmir" />
+    <div class="boot-progress"><span id="boot-progress-fill"></span></div>
+    <small id="boot-status">PREPARING YOUR WORLD</small>
+    <button id="boot-sound" class="boot-sound" type="button">TAP FOR SOUND</button>
   </div>
   <main id="app" class="app" aria-label="GTK game">
     <canvas id="world" aria-label="3D game world"></canvas>
