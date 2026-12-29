@@ -20,3 +20,6 @@ test('render pipeline uses higher quality shadows and colour output',()=>{assert
 test('Kashmir scenery includes broadleaf chinars and meadow ground detail',()=>{assert.match(scenery,/chinar grove/);assert.match(scenery,/chinarCount/);assert.match(scenery,/grassCount/);});
 test('lake uses animated water shader',()=>{assert.match(main,/gtk-water-waves-v1/);assert.match(main,/waterUniforms\.uTime/);assert.match(main,/MeshPhysicalMaterial/);});
 test('terrain blends meadow, soil, rock and snow colours',()=>{for(const layer of ['meadow','soil','rock','snow'])assert.ok(world.includes(layer));});
+
+test('procedural sky, drifting clouds and valley mist are present',()=>{assert.match(main,/Himalayan sky dome/);assert.match(main,/clouds\.forEach/);assert.match(main,/mistBands/);});
+test('meadow wind shader and seasonal wildflowers are present',()=>{assert.match(scenery,/gtk-meadow-wind-v1/);assert.match(scenery,/wildflower patches/);assert.match(scenery,/flowerCount/);});
