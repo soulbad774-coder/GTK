@@ -6,15 +6,16 @@ export function createScenerySystem(THREE,scene,heightAt,roadCurve){
  const clearSpot=(x,z)=>Math.abs(x)<7&&z>-25&&z<-2||[[-17,5],[-23,11],[22,9]].some(([a,b])=>Math.hypot(x-a,z-b)<5)||nearRoad(x,z,7);
  const trunkGeo=new THREE.CylinderGeometry(.12,.2,1,7),pineGeo=new THREE.ConeGeometry(1,2.5,8);
  const trunkMat=new THREE.MeshStandardMaterial({color:0x58432f,roughness:1});
- const pineMat=new THREE.MeshStandardMaterial({color:0x1e4935,roughness:.94});
- const pine2Mat=new THREE.MeshStandardMaterial({color:0x315c40,roughness:.96});
+ const pineMat=new THREE.MeshStandardMaterial({color:0x31563b,roughness:.94});
+ const pine2Mat=new THREE.MeshStandardMaterial({color:0x527044,roughness:.96});
  const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,240),pines=new THREE.InstancedMesh(pineGeo,pineMat,240),upperPines=new THREE.InstancedMesh(new THREE.ConeGeometry(.72,1.9,8),pine2Mat,240);
  const dummy=new THREE.Object3D();let count=0,tries=0;
  while(count<240&&tries<4000){tries++;const x=(random()-.5)*104,z=-12+random()*78;if(clearSpot(x,z))continue;
   const y=heightAt(x,z),scale=.72+random()*.85,lean=(random()-.5)*.12;
   dummy.position.set(x,y+.62*scale,z);dummy.rotation.set(0,random()*Math.PI*2,lean);dummy.scale.set(.8*scale,1.25*scale,.8*scale);dummy.updateMatrix();trunks.setMatrixAt(count,dummy.matrix);
   dummy.position.set(x,y+1.55*scale,z);dummy.rotation.set(0,random()*Math.PI*2,lean);dummy.scale.setScalar(scale);dummy.updateMatrix();pines.setMatrixAt(count,dummy.matrix);
-  dummy.position.set(x,y+2.35*scale,z);dummy.rotation.set(0,random()*Math.PI*2,lean);dummy.scale.setScalar(.78*scale);dummy.updateMatrix();upperPines.setMatrixAt(count,dummy.matrix);count++;
+  dummy.position.set(x,y+2.35*scale,z);dummy.rotation.set(0,random()*Math.PI*2,lean);dummy.scale.setScalar(.78*scale);dummy.updateMatrix();upperPines.setMatrixAt(count,dummy.matrix);
+  const shade=.82+random()*.35;pines.setColorAt(count,new THREE.Color().setRGB(shade,shade*1.05,shade));upperPines.setColorAt(count,new THREE.Color().setRGB(shade*1.04,shade*1.12,shade));count++;
  }
  trunks.count=pines.count=upperPines.count=count;trunks.castShadow=pines.castShadow=upperPines.castShadow=true;trunks.receiveShadow=pines.receiveShadow=upperPines.receiveShadow=true;scene.add(trunks,pines,upperPines);
  const rockGeo=new THREE.DodecahedronGeometry(1,1),rockMat=new THREE.MeshStandardMaterial({color:0x77796f,roughness:.98});
@@ -29,7 +30,39 @@ export function createScenerySystem(THREE,scene,heightAt,roadCurve){
   dummy.position.set(x,heightAt(x,z)+s*.34,z);dummy.rotation.set(random()*.3,random()*6.28,random()*.3);dummy.scale.set(s*1.35,s*.75,s);dummy.updateMatrix();bushes.setMatrixAt(bushCount++,dummy.matrix);
  }
  bushes.count=bushCount;scene.add(bushes);
+
+ // Broad-leaf chinar grove: layered crowns and warm seasonal colour variation.
+ const chinarTrunkMat=new THREE.MeshStandardMaterial({color:0x55402e,roughness:1});
+ const chinarLeafMat=new THREE.MeshStandardMaterial({color:0x647b3e,roughness:.92});
+ const chinarTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.27,2.6,7),chinarTrunkMat,34);
+ const crownGeo=new THREE.SphereGeometry(1,9,7);
+ const crownA=new THREE.InstancedMesh(crownGeo,chinarLeafMat,34),crownB=new THREE.InstancedMesh(crownGeo,chinarLeafMat,34),crownC=new THREE.InstancedMesh(crownGeo,chinarLeafMat,34);
+ let chinarCount=0;tries=0;
+ while(chinarCount<34&&tries<1600){
+  tries++;const x=(random()-.5)*102,z=-8+random()*72;if(clearSpot(x,z)||Math.abs(x)<10&&z<18)continue;
+  const y=heightAt(x,z),scale=1.25+random()*.8,rot=random()*6.28;
+  dummy.position.set(x,y+1.3*scale,z);dummy.rotation.set(0,rot,0);dummy.scale.set(1,scale,1);dummy.updateMatrix();chinarTrunks.setMatrixAt(chinarCount,dummy.matrix);
+  const tint=new THREE.Color().setHSL(.19+random()*.055,.34,.32+random()*.12);
+  for(const [mesh,ox,oy,oz,sx,sy,sz] of [[crownA,-.55,2.65,.05,1.25,.72,1.08],[crownB,.55,2.8,-.08,1.2,.78,1.02],[crownC,0,3.15,0,1.15,.78,1.1]]){
+   dummy.position.set(x+ox*scale,y+oy*scale,z+oz*scale);dummy.rotation.set(0,rot,0);dummy.scale.set(sx*scale,sy*scale,sz*scale);dummy.updateMatrix();mesh.setMatrixAt(chinarCount,dummy.matrix);mesh.setColorAt(chinarCount,tint);
+  }
+  chinarCount++;
+ }
+ chinarTrunks.count=crownA.count=crownB.count=crownC.count=chinarCount;
+ chinarTrunks.castShadow=true;crownA.castShadow=crownB.castShadow=crownC.castShadow=true;
+ scene.add(chinarTrunks,crownA,crownB,crownC);
+ // Low meadow grass clusters add close-range detail without individual draw calls.
+ const grassGeo=new THREE.ConeGeometry(.12,.62,4),grassMat=new THREE.MeshStandardMaterial({color:0x71834b,roughness:1});
+ const grass=new THREE.InstancedMesh(grassGeo,grassMat,620);let grassCount=0;tries=0;
+ while(grassCount<620&&tries<5000){
+  tries++;const x=(random()-.5)*100,z=-8+random()*75;if(clearSpot(x,z))continue;
+  const y=heightAt(x,z),s=.45+random()*.85;
+  dummy.position.set(x,y+.22*s,z);dummy.rotation.set((random()-.5)*.18,random()*6.28,(random()-.5)*.18);dummy.scale.set(.65*s,s,.65*s);dummy.updateMatrix();grass.setMatrixAt(grassCount,dummy.matrix);
+  const g=.82+random()*.35;grass.setColorAt(grassCount,new THREE.Color().setRGB(g*.8,g,g*.62));grassCount++;
+ }
+ grass.count=grassCount;grass.castShadow=false;grass.receiveShadow=true;scene.add(grass);
+
  const near=new THREE.Vector3();
  function update(player){near.set(player.x,0,player.z);const d=near.distanceTo(new THREE.Vector3(0,0,0));const fade=clamp(1-d/150,.72,1);pines.material.opacity=fade;}
- return {update,counts:{trees:count,rocks:rockCount,bushes:bushCount}};
+ return {update,counts:{trees:count,chinars:chinarCount,rocks:rockCount,bushes:bushCount,grass:grassCount}};
 }
