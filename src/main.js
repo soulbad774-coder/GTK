@@ -1,5 +1,6 @@
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 import { createTerrainSystem, createAtmosphereSystem } from './world.js';
+import { createMissionSystem } from './missions.js';
 
 const $ = s => document.querySelector(s);
 const canvas=$('#world'), hint=$('#hint'), menu=$('#menu');
@@ -76,16 +77,19 @@ player.position.set(0,0,8);scene.add(player);
 scene.remove(ground);ground.geometry.dispose();ground.material.dispose();
 const terrainSystem=createTerrainSystem(THREE,scene,roadCurve);
 const atmosphere=createAtmosphereSystem(THREE,scene,sun);
+const missions=createMissionSystem(THREE,scene,terrainSystem.heightAt);
 const keys=new Set(),input={x:0,y:0},clock=new THREE.Clock();
 let started=false,yaw=0,pitch=.12,stamina=100,velocityY=0,onGround=true,jumpQueued=false,sprintHeld=false,dragging=false,lastX=0,lastY=0,walkTime=0;
-addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key===' '){e.preventDefault();jumpQueued=true;}});
+addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key===' '){e.preventDefault();jumpQueued=true;}if(e.key.toLowerCase()==='e'&&started){const result=missions.interact(player.position);if(result)showMissionToast(result);}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function begin(){started=true;menu.classList.add('hidden');$('#game-hud').classList.add('active');$('#mini-map').classList.add('active');$('#touch-controls').classList.add('active');$('#back-menu').classList.add('active');$('.look-hint').classList.add('active');$('#world-status').textContent='WORLD ACTIVE';hint.textContent='WASD / arrows or joystick · Drag to look · Space / ↑ to jump';}
 $('#play').addEventListener('click',begin);
 $('#explore').addEventListener('click',()=>{camera.position.set(0,12,25);camera.lookAt(0,4,-20);hint.textContent='World preview · Enter the world to start exploring';});
-$('#back-menu').addEventListener('click',()=>{started=false;menu.classList.remove('hidden');$('#game-hud').classList.remove('active');$('#mini-map').classList.remove('active');$('#touch-controls').classList.remove('active');$('#back-menu').classList.remove('active');$('.look-hint').classList.remove('active');$('#world-status').textContent='WORLD PREVIEW';});
+$('#back-menu').addEventListener('click',()=>{started=false;menu.classList.remove('hidden');$('#game-hud').classList.remove('active');$('#mini-map').classList.remove('active');$('#touch-controls').classList.remove('active');$('#interact-prompt').classList.remove('visible');$('#interact').classList.remove('visible');$('#back-menu').classList.remove('active');$('.look-hint').classList.remove('active');$('#world-status').textContent='WORLD PREVIEW';});
 function setSprint(v){sprintHeld=v;}const sprintBtn=$('#sprint');sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();setSprint(true);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sprintBtn.addEventListener(ev,()=>setSprint(false)));
 $('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true;});
+$('#interact').addEventListener('pointerdown',e=>{e.preventDefault();const result=missions.interact(player.position);if(result)showMissionToast(result);});
+function showMissionToast(message){const el=$('#mission-toast');el.textContent=message;el.classList.add('visible');clearTimeout(showMissionToast.timer);showMissionToast.timer=setTimeout(()=>el.classList.remove('visible'),1900);}
 const zone=$('#stick-zone'),knob=$('#stick-knob');let stickId=null;
 zone.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;zone.setPointerCapture(stickId);updateStick(e);});
 zone.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e);});
@@ -155,7 +159,7 @@ renderDirectory();
 
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)+input.y,right=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+input.x;let dx=right,dz=forward;const mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag;}
 const moving=mag>.08,run=(keys.has('shift')||sprintHeld)&&stamina>1&&moving,speed=run?9:4.8;
-if(started){worldMinutes=(worldMinutes+dt*2.5)%1440;const hh=Math.floor(worldMinutes/60),mm=Math.floor(worldMinutes%60);$('#game-clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');drawRadar();terrainSystem.update(player.position);atmosphere.update(dt,player.position,worldMinutes);if(run)stamina=Math.max(0,stamina-23*dt);else stamina=Math.min(100,stamina+13*dt);if(jumpQueued&&onGround){velocityY=6.3;onGround=false;}jumpQueued=false;velocityY-=17*dt;player.position.y+=velocityY*dt;const sin=Math.sin(yaw),cos=Math.cos(yaw);player.position.x+=(dx*cos+dz*sin)*speed*dt;player.position.z+=(-dx*sin+dz*cos)*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);const groundY=terrainSystem.heightAt(player.position.x,player.position.z)+.16;if(player.position.y<=groundY){player.position.y=groundY;velocityY=0;onGround=true;}else onGround=false;if(moving){player.rotation.y=Math.atan2(dx,-dz)+yaw;walkTime+=dt*(run?13:8);body.position.y=.9+Math.abs(Math.sin(walkTime))*.055;}else{body.position.y=THREE.MathUtils.lerp(body.position.y,.9,.15);}$('#stamina-fill').style.width=stamina+'%';$('#player-state').textContent=run?'SPRINTING':moving?'MOVING':onGround?'EXPLORING':'AIRBORNE';}
+if(started){worldMinutes=(worldMinutes+dt*2.5)%1440;const hh=Math.floor(worldMinutes/60),mm=Math.floor(worldMinutes%60);$('#game-clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');drawRadar();terrainSystem.update(player.position);atmosphere.update(dt,player.position,worldMinutes);const missionState=missions.update(dt,player.position);$('#supply-count').textContent=missionState.collected+' / '+missionState.total;$('#interact-prompt').classList.toggle('visible',missionState.nearby);$('#interact').classList.toggle('visible',missionState.nearby);if(run)stamina=Math.max(0,stamina-23*dt);else stamina=Math.min(100,stamina+13*dt);if(jumpQueued&&onGround){velocityY=6.3;onGround=false;}jumpQueued=false;velocityY-=17*dt;player.position.y+=velocityY*dt;const sin=Math.sin(yaw),cos=Math.cos(yaw);player.position.x+=(dx*cos+dz*sin)*speed*dt;player.position.z+=(-dx*sin+dz*cos)*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);const groundY=terrainSystem.heightAt(player.position.x,player.position.z)+.16;if(player.position.y<=groundY){player.position.y=groundY;velocityY=0;onGround=true;}else onGround=false;if(moving){player.rotation.y=Math.atan2(dx,-dz)+yaw;walkTime+=dt*(run?13:8);body.position.y=.9+Math.abs(Math.sin(walkTime))*.055;}else{body.position.y=THREE.MathUtils.lerp(body.position.y,.9,.15);}$('#stamina-fill').style.width=stamina+'%';$('#player-state').textContent=run?'SPRINTING':moving?'MOVING':onGround?'EXPLORING':'AIRBORNE';}
 const target=new THREE.Vector3(player.position.x,player.position.y+2.1,player.position.z);const distance=run?8.5:9.5,offset=new THREE.Vector3(Math.sin(yaw)*distance,4.4+pitch*5,Math.cos(yaw)*distance);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));renderer.render(scene,camera);}
 animate();
 setTimeout(()=>$('#boot').classList.add('done'),1450);

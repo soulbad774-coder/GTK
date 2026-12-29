@@ -18,6 +18,9 @@ A free-to-play, browser-based 3D open-world game inspired by Kashmir. Target pla
 - Snow/rain particle ambience and weather-driven visibility
 - Local weather presets (clear, cloudy, fog, snow, rain); not connected to a live weather provider
 - Guest nickname, graphics quality and look sensitivity settings saved locally
+- First playable side objective: find and collect five valley supply crates
+- Proximity interaction on keyboard (E) and Android touch button
+- Mission progress persists locally in guest browser storage
 - Keyboard shortcuts: M map, J districts, T weather, Escape close panels
 - Return-to-menu control and responsive touch layout
 
@@ -27,7 +30,7 @@ Requires Node.js 20+ for validation. Run `npm run check` and `npm test` to valid
 Serve this folder with any static HTTP server, then open the local URL. ES modules require HTTP(S), not file://.
 
 ## Data and prototype limitations
-The district directory is a curated name catalogue, not an imported GIS boundary/road dataset. Terrain is procedural and chunk-streamed, not elevation data derived from a real DEM. The radar is schematic and not geographically scaled. District selection currently changes the directory and destination label only; it does not teleport the player between real districts. Weather controls are local visual presets and are not connected to a live weather provider.
+The district directory is a curated name catalogue, not an imported GIS boundary/road dataset. Terrain is procedural and chunk-streamed, not elevation data derived from a real DEM. The radar is schematic and not geographically scaled. The supply-run objective is a local single-player prototype mission; it is not server-synced. District selection currently changes the directory and destination label only; it does not teleport the player between real districts. Weather controls are local visual presets and are not connected to a live weather provider.
 
 ## Next development milestones
 - Real Kashmir geographic data and district/town coverage

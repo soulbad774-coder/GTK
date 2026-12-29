@@ -9,3 +9,7 @@ test('world systems are connected to the game loop',()=>{assert.match(main,/crea
 test('terrain uses deterministic chunked geometry and bounded streaming',()=>{assert.match(world,/CHUNK_RADIUS=2/);assert.match(world,/buildChunk/);assert.match(world,/geometry\.dispose/);});
 test('weather effects and day-night lighting are available',()=>{for(const feature of ['SNOW','RAIN','sun.intensity','scene.fog'])assert.ok(world.includes(feature));});
 test('guest settings persist locally without an account',()=>{assert.match(main,/gtk-guest-settings/);assert.match(main,/localStorage\.setItem/);});
+
+const missions=await readFile(new URL('../src/missions.js',import.meta.url),'utf8');
+test('side mission has five persistent supply pickups and interaction',()=>{assert.match(missions,/SUPPLY_POINTS/);assert.match(missions,/gtk-supply-mission-v1/);assert.match(missions,/function interact/);assert.match(main,/missions\.interact/);assert.match(html,/id="interact"/);});
+test('mission update is connected to gameplay HUD',()=>{assert.match(main,/missions\.update/);assert.match(main,/supply-count/);});

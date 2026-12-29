@@ -56,17 +56,19 @@
     <section id="game-hud" class="game-hud" aria-label="Gameplay status">
       <div class="hud-card"><small>LOCATION</small><strong id="location">VALLEY OUTSKIRTS</strong></div>
       <div class="hud-card"><small>STAMINA</small><div class="meter"><i id="stamina-fill"></i></div></div>
-      <div class="hud-card"><small>STATUS</small><strong id="player-state">EXPLORING</strong></div>
+      <div class="hud-card"><small>STATUS</small><strong id="player-state">EXPLORING</strong></div><div class="hud-card"><small>SUPPLIES</small><strong id="supply-count">0 / 5</strong></div>
     </section>
     <div id="touch-controls" class="touch-controls">
       <div id="stick-zone" class="stick-zone" aria-label="Movement joystick"><div id="stick-knob"></div></div>
-      <div class="action-controls">
+      <div id="interact-prompt" class="interact-prompt">NEARBY ITEM · PRESS E</div>
+      <div class="action-controls"><button id="interact" class="round-control interact-control" aria-label="Interact">E</button>
         <button id="jump" class="round-control" aria-label="Jump">↑</button>
         <button id="sprint" class="round-control sprint-control" aria-label="Sprint">RUN</button>
       </div>
     </div>
     <button id="back-menu" class="back-menu">MENU</button>
     <div class="look-hint">DRAG TO LOOK</div>
+    <div id="mission-toast" class="mission-toast" role="status" aria-live="polite"></div>
     <footer class="hud">
       <div><small>WORLD</small><strong>KASHMIR VALLEY</strong></div>
       <div><small>BUILD</small><strong>PLAYABLE PROTOTYPE</strong></div>
