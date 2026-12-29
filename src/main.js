@@ -164,4 +164,32 @@ const moving=mag>.08,run=(keys.has('shift')||sprintHeld)&&stamina>1&&moving,spee
 if(started){worldMinutes=(worldMinutes+dt*2.5)%1440;const hh=Math.floor(worldMinutes/60),mm=Math.floor(worldMinutes%60);$('#game-clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');drawRadar();terrainSystem.update(player.position);scenery.update(player.position);atmosphere.update(dt,player.position,worldMinutes);const missionState=missions.update(dt,player.position);$('#supply-count').textContent=missionState.collected+' / '+missionState.total;$('#interact-prompt').classList.toggle('visible',missionState.nearby);$('#interact').classList.toggle('visible',missionState.nearby);if(run)stamina=Math.max(0,stamina-23*dt);else stamina=Math.min(100,stamina+13*dt);if(jumpQueued&&onGround){velocityY=6.3;onGround=false;}jumpQueued=false;velocityY-=17*dt;player.position.y+=velocityY*dt;const sin=Math.sin(yaw),cos=Math.cos(yaw);player.position.x+=(dx*cos+dz*sin)*speed*dt;player.position.z+=(-dx*sin+dz*cos)*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);const groundY=terrainSystem.heightAt(player.position.x,player.position.z)+.16;if(player.position.y<=groundY){player.position.y=groundY;velocityY=0;onGround=true;}else onGround=false;if(moving){player.rotation.y=Math.atan2(dx,-dz)+yaw;walkTime+=dt*(run?13:8);body.position.y=.9+Math.abs(Math.sin(walkTime))*.055;}else{body.position.y=THREE.MathUtils.lerp(body.position.y,.9,.15);}$('#stamina-fill').style.width=stamina+'%';$('#player-state').textContent=run?'SPRINTING':moving?'MOVING':onGround?'EXPLORING':'AIRBORNE';}
 const target=new THREE.Vector3(player.position.x,player.position.y+2.1,player.position.z);const distance=run?8.5:9.5,offset=new THREE.Vector3(Math.sin(yaw)*distance,4.4+pitch*5,Math.cos(yaw)*distance);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));renderer.render(scene,camera);}
 animate();
-setTimeout(()=>$('#boot').classList.add('done'),1450);
+// Play the supplied cinematic intro while the world initializes.
+const boot=$('#boot'),introVideo=$('#intro-video'),bootFill=$('#boot-progress-fill'),bootStatus=$('#boot-status'),bootSound=$('#boot-sound');
+let bootFinished=false;
+function finishBoot(){
+ if(bootFinished)return;bootFinished=true;bootStatus.textContent='WELCOME TO KASHMIR';
+ boot.classList.add('done');
+ setTimeout(()=>{boot.hidden=true;},700);
+}
+introVideo.addEventListener('timeupdate',()=>{
+ if(introVideo.duration>0)bootFill.style.width=(introVideo.currentTime/introVideo.duration*100).toFixed(1)+'%';
+});
+introVideo.addEventListener('ended',finishBoot);
+introVideo.addEventListener('error',()=>{
+ bootStatus.textContent='LOADING WORLD PREVIEW';
+ // Keep a safe fallback if the optional video asset is unavailable.
+ setTimeout(finishBoot,1800);
+},{once:true});
+bootSound.addEventListener('click',()=>{
+ introVideo.muted=false;
+ introVideo.play().then(()=>{bootSound.hidden=true;}).catch(()=>{introVideo.muted=true;});
+});
+introVideo.play().then(()=>{
+ bootSound.hidden=false;
+}).catch(()=>{
+ introVideo.muted=true;
+ introVideo.play().then(()=>{bootSound.hidden=false;}).catch(()=>{});
+});
+setTimeout(()=>{if(!bootFinished&&introVideo.readyState<2){bootStatus.textContent='LOADING GTK';}},1200);
+setTimeout(()=>{if(!bootFinished)finishBoot();},24000);
