@@ -10,10 +10,18 @@ A free-to-play, browser-based 3D open-world game inspired by Kashmir. Target pla
 - Drag-to-look third-person camera
 - Sprint with stamina drain/recovery and jump
 - Gameplay HUD with location, stamina and movement state
+- Kashmir Division district directory covering all 10 districts and curated landmark/place lists
+- District/place browser panel with destination label selection
+- Schematic live player radar/minimap and in-game clock
+- Local visual ambience switcher (clear, cloudy, fog, snow, rain); this is a manual visual preview, not live weather data
+- Keyboard shortcuts: M map, J districts, T weather, Escape close panels
 - Return-to-menu control and responsive touch layout
 
 ## Run locally
 Serve this folder with any static HTTP server, then open the local URL. ES modules require HTTP(S), not file://.
+
+## Data and prototype limitations
+The district directory is a curated name catalogue, not an imported GIS boundary/road dataset. The radar is schematic and not geographically scaled. District selection currently changes the directory and destination label only; it does not teleport the player between real districts. Weather controls are local visual presets and are not connected to a live weather provider.
 
 ## Next development milestones
 - Real Kashmir geographic data and district/town coverage

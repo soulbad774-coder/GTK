@@ -76,10 +76,10 @@ const keys=new Set(),input={x:0,y:0},clock=new THREE.Clock();
 let started=false,yaw=0,pitch=.12,stamina=100,velocityY=0,onGround=true,jumpQueued=false,sprintHeld=false,dragging=false,lastX=0,lastY=0,walkTime=0;
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key===' '){e.preventDefault();jumpQueued=true;}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-function begin(){started=true;menu.classList.add('hidden');$('#game-hud').classList.add('active');$('#touch-controls').classList.add('active');$('#back-menu').classList.add('active');$('.look-hint').classList.add('active');$('#world-status').textContent='WORLD ACTIVE';hint.textContent='WASD / arrows or joystick · Drag to look · Space / ↑ to jump';}
+function begin(){started=true;menu.classList.add('hidden');$('#game-hud').classList.add('active');$('#mini-map').classList.add('active');$('#touch-controls').classList.add('active');$('#back-menu').classList.add('active');$('.look-hint').classList.add('active');$('#world-status').textContent='WORLD ACTIVE';hint.textContent='WASD / arrows or joystick · Drag to look · Space / ↑ to jump';}
 $('#play').addEventListener('click',begin);
 $('#explore').addEventListener('click',()=>{camera.position.set(0,12,25);camera.lookAt(0,4,-20);hint.textContent='World preview · Enter the world to start exploring';});
-$('#back-menu').addEventListener('click',()=>{started=false;menu.classList.remove('hidden');$('#game-hud').classList.remove('active');$('#touch-controls').classList.remove('active');$('#back-menu').classList.remove('active');$('.look-hint').classList.remove('active');$('#world-status').textContent='WORLD PREVIEW';});
+$('#back-menu').addEventListener('click',()=>{started=false;menu.classList.remove('hidden');$('#game-hud').classList.remove('active');$('#mini-map').classList.remove('active');$('#touch-controls').classList.remove('active');$('#back-menu').classList.remove('active');$('.look-hint').classList.remove('active');$('#world-status').textContent='WORLD PREVIEW';});
 function setSprint(v){sprintHeld=v;}const sprintBtn=$('#sprint');sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();setSprint(true);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sprintBtn.addEventListener(ev,()=>setSprint(false)));
 $('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true;});
 const zone=$('#stick-zone'),knob=$('#stick-knob');let stickId=null;
@@ -92,9 +92,53 @@ canvas.addEventListener('pointerdown',e=>{if(!started)return;dragging=true;lastX
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch+dy*.002,-.12,.55);});
 canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
+
+const districtDirectory=[
+ {name:'Srinagar',places:['Dal Lake','Nishat Garden','Shalimar Garden','Pari Mahal','Hazratbal Shrine','Downtown Srinagar']},
+ {name:'Bandipora',places:['Wular Lake','Gurez Valley','Razdan Pass','Dawar']},
+ {name:'Baramulla',places:['Gulmarg','Uri','Wular Lake Shore','Tangmarg']},
+ {name:'Ganderbal',places:['Sonamarg','Manasbal Lake','Naranag','Gangbal Trek']},
+ {name:'Anantnag',places:['Pahalgam','Aru Valley','Betaab Valley','Achabal Garden','Kokernag','Verinag']},
+ {name:'Kulgam',places:['Aharbal Waterfall','Kausarnag','D H Pora']},
+ {name:'Pulwama',places:['Doodhpathri','Tarsar Marsar Trail','Avantishwar Temple']},
+ {name:'Shopian',places:['Yusmarg','Peer Ki Gali','Hirpora Wildlife Sanctuary']},
+ {name:'Budgam',places:['Doodhpathri','Yusmarg','Charar-e-Sharief']},
+ {name:'Kupwara',places:['Bangus Valley','Lolab Valley','Keran','Karnah']}
+];
+let activeDistrict=0,activePlace='',weatherIndex=0,worldMinutes=12*60;
+const weatherModes=['CLEAR','CLOUDY','FOG','SNOW','RAIN'];
+const panel=$('#world-panel'),districtList=$('#district-list'),placeList=$('#place-list');
+function renderDirectory(){
+ districtList.innerHTML='';
+ districtDirectory.forEach((d,i)=>{const b=document.createElement('button');b.className='district-chip'+(i===activeDistrict?' active':'');b.textContent=String(i+1).padStart(2,'0')+'  '+d.name.toUpperCase();b.addEventListener('click',()=>{activeDistrict=i;activePlace='';renderDirectory();});districtList.appendChild(b);});
+ const d=districtDirectory[activeDistrict];$('#place-district').textContent=d.name.toUpperCase();placeList.innerHTML='';
+ d.places.forEach(p=>{const b=document.createElement('button');b.className='place-chip'+(p===activePlace?' active':'');b.textContent=p;b.addEventListener('click',()=>{activePlace=p;$('#location').textContent=p.toUpperCase();$('#selected-place').textContent='DESTINATION: '+p.toUpperCase();renderDirectory();});placeList.appendChild(b);});
+}
+function openDirectory(title='KASHMIR DISTRICTS'){ $('#panel-title').textContent=title;panel.classList.add('open');renderDirectory();}
+$('#district-open').addEventListener('click',()=>openDirectory('KASHMIR DISTRICTS'));
+$('#map-open').addEventListener('click',()=>openDirectory('WORLD MAP & PLACES'));
+$('#panel-close').addEventListener('click',()=>panel.classList.remove('open'));
+$('#weather-toggle').addEventListener('click',()=>{weatherIndex=(weatherIndex+1)%weatherModes.length;applyWeather();});
+function applyWeather(){
+ const mode=weatherModes[weatherIndex];$('#weather-toggle').textContent='WEATHER: '+mode;
+ scene.fog.far=mode==='FOG'?42:mode==='SNOW'?68:mode==='RAIN'?75:mode==='CLOUDY'?88:105;
+ sun.intensity=mode==='CLOUDY'?1.65:mode==='FOG'?1.35:mode==='SNOW'?1.9:mode==='RAIN'?1.25:3.1;
+ scene.background.set(mode==='FOG'?0x899b99:mode==='SNOW'?0xa9b9ba:mode==='RAIN'?0x536c70:mode==='CLOUDY'?0x829b98:0x9db8b0);
+}
+$('#world-panel').addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open');});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m')openDirectory('WORLD MAP & PLACES');if(e.key.toLowerCase()==='j')openDirectory('KASHMIR DISTRICTS');if(e.key==='Escape')panel.classList.remove('open');if(e.key.toLowerCase()==='t')$('#weather-toggle').click();});
+const radar=$('#radar-canvas'),radarCtx=radar.getContext('2d');
+function drawRadar(){
+ const w=radar.width,h=radar.height;radarCtx.clearRect(0,0,w,h);radarCtx.fillStyle='#13271f';radarCtx.fillRect(0,0,w,h);
+ radarCtx.strokeStyle='#547263';radarCtx.lineWidth=5;radarCtx.lineCap='round';radarCtx.beginPath();roadCurve.getPoints(100).forEach((p,i)=>{const x=w/2+p.x*2.05,y=h-12-(p.z+8)*2.1;i?radarCtx.lineTo(x,y):radarCtx.moveTo(x,y);});radarCtx.stroke();
+ radarCtx.strokeStyle='#36584a';radarCtx.lineWidth=1;for(let x=20;x<w;x+=30){radarCtx.beginPath();radarCtx.moveTo(x,0);radarCtx.lineTo(x,h);radarCtx.stroke();}
+ const px=w/2+player.position.x*2.05,py=h-12-(player.position.z+8)*2.1;radarCtx.fillStyle='#b6e36a';radarCtx.shadowColor='#b6e36a';radarCtx.shadowBlur=10;radarCtx.beginPath();radarCtx.arc(px,py,4,0,Math.PI*2);radarCtx.fill();radarCtx.shadowBlur=0;
+}
+renderDirectory();
+
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)+input.y,right=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+input.x;let dx=right,dz=forward;const mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag;}
 const moving=mag>.08,run=(keys.has('shift')||sprintHeld)&&stamina>1&&moving,speed=run?9:4.8;
-if(started){if(run)stamina=Math.max(0,stamina-23*dt);else stamina=Math.min(100,stamina+13*dt);if(jumpQueued&&onGround){velocityY=6.3;onGround=false;}jumpQueued=false;velocityY-=17*dt;player.position.y+=velocityY*dt;if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true;}const sin=Math.sin(yaw),cos=Math.cos(yaw);player.position.x+=(dx*cos+dz*sin)*speed*dt;player.position.z+=(-dx*sin+dz*cos)*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);if(moving){player.rotation.y=Math.atan2(dx,-dz)+yaw;walkTime+=dt*(run?13:8);body.position.y=.9+Math.abs(Math.sin(walkTime))*.055;}else{body.position.y=THREE.MathUtils.lerp(body.position.y,.9,.15);}$('#stamina-fill').style.width=stamina+'%';$('#player-state').textContent=run?'SPRINTING':moving?'MOVING':onGround?'EXPLORING':'AIRBORNE';}
+if(started){worldMinutes=(worldMinutes+dt*2.5)%1440;const hh=Math.floor(worldMinutes/60),mm=Math.floor(worldMinutes%60);$('#game-clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');drawRadar();if(run)stamina=Math.max(0,stamina-23*dt);else stamina=Math.min(100,stamina+13*dt);if(jumpQueued&&onGround){velocityY=6.3;onGround=false;}jumpQueued=false;velocityY-=17*dt;player.position.y+=velocityY*dt;if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true;}const sin=Math.sin(yaw),cos=Math.cos(yaw);player.position.x+=(dx*cos+dz*sin)*speed*dt;player.position.z+=(-dx*sin+dz*cos)*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);if(moving){player.rotation.y=Math.atan2(dx,-dz)+yaw;walkTime+=dt*(run?13:8);body.position.y=.9+Math.abs(Math.sin(walkTime))*.055;}else{body.position.y=THREE.MathUtils.lerp(body.position.y,.9,.15);}$('#stamina-fill').style.width=stamina+'%';$('#player-state').textContent=run?'SPRINTING':moving?'MOVING':onGround?'EXPLORING':'AIRBORNE';}
 const target=new THREE.Vector3(player.position.x,player.position.y+2.1,player.position.z);const distance=run?8.5:9.5,offset=new THREE.Vector3(Math.sin(yaw)*distance,4.4+pitch*5,Math.cos(yaw)*distance);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));renderer.render(scene,camera);}
 animate();
 setTimeout(()=>$('#boot').classList.add('done'),1450);

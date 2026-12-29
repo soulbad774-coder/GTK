@@ -20,8 +20,18 @@
     <div class="vignette"></div>
     <header class="topbar">
       <a class="brand" href="#" aria-label="GTK home"><b>GTK</b><span>GRAND THEFT KASHMIR</span></a>
+      <div class="top-tools"><button id="district-open" class="top-tool">DISTRICTS</button><button id="map-open" class="top-tool">WORLD MAP</button><button id="weather-toggle" class="top-tool">WEATHER: CLEAR</button></div>
       <div class="top-status"><span class="live-dot"></span><span id="world-status">WORLD PREVIEW</span></div>
     </header>
+    <section id="world-panel" class="world-panel" aria-label="Kashmir world explorer">
+      <div class="panel-head"><div><small>GTK WORLD DIRECTORY</small><h2 id="panel-title">KASHMIR DISTRICTS</h2></div><button id="panel-close" class="panel-close" aria-label="Close panel">×</button></div>
+      <p class="panel-note">Kashmir Division only · Location directory preview. Selecting a place sets your destination label; real-world travel routes are still in development.</p>
+      <div id="district-list" class="district-list"></div>
+      <div class="place-head"><span id="place-district">SRINAGAR</span><span>PLACES & LANDMARKS</span></div>
+      <div id="place-list" class="place-list"></div>
+      <div class="panel-foot"><span id="selected-place">DESTINATION: NOT SET</span><span>MAP DATA: PREVIEW</span></div>
+    </section>
+    <div id="mini-map" class="mini-map"><div class="mini-map-title">WORLD RADAR <span id="game-clock">12:00</span></div><canvas id="radar-canvas" width="220" height="150"></canvas><div class="radar-legend"><i></i> YOU <span>SCHEMATIC · NOT TO SCALE</span></div></div>
     <section id="menu" class="hero">
       <p class="eyebrow">WELCOME TO THE VALLEY</p>
       <h1>YOUR KASHMIR.<br/><em>YOUR WORLD.</em></h1>

@@ -15,3 +15,31 @@
 .back-menu{display:none;top:86px;right:clamp(16px,4vw,50px);padding:10px 15px;background:#06110dcc;border:1px solid #ffffff44;color:white;border-radius:7px}.back-menu.active{display:block}.look-hint{display:none;right:25px;bottom:25px;color:#ffffff80;font-size:8px;letter-spacing:2px}.look-hint.active{display:block}
 @media(orientation:portrait){.hero{top:46%;max-width:85%}.hero h1{font-size:clamp(54px,15vw,84px)}.intro{font-size:12px}.top-status{font-size:8px}.hud{gap:15px}.hud div:last-child{display:none}.game-hud{top:72px;gap:6px}.hud-card{min-width:90px;padding:8px}.hud-card strong{font-size:8px}.touch-controls{bottom:22px;padding:0 18px}.stick-zone{width:105px;height:105px}.round-control{width:49px;height:49px}.sprint-control{width:58px;height:58px}.look-hint{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* District directory, map and world ambience batch */
+.top-tools{display:flex;gap:7px;margin-left:auto;margin-right:20px;flex-wrap:wrap}
+.top-tool{padding:9px 12px;border:1px solid #ffffff35;border-radius:6px;background:#07110ebd;color:#e7eee8;font-size:8px;letter-spacing:1px;backdrop-filter:blur(10px)}
+.top-tool:hover,.top-tool:focus-visible{border-color:var(--green);color:var(--green)}
+.world-panel{position:absolute;z-index:6;top:82px;right:clamp(14px,4vw,55px);width:min(440px,calc(100% - 28px));max-height:calc(100% - 110px);overflow:auto;padding:20px;border:1px solid #ffffff30;border-radius:13px;background:rgba(5,15,11,.94);box-shadow:0 24px 80px #0009;backdrop-filter:blur(22px);display:none}
+.world-panel.open{display:block}
+.panel-head{display:flex;align-items:center;justify-content:space-between}
+.panel-head small,.place-head,.panel-foot{font-size:8px;letter-spacing:1.5px;color:#aebcae}
+.panel-head h2{font:800 29px 'Barlow Condensed';margin:5px 0 0;color:var(--green)}
+.panel-close{padding:2px 9px;font-size:24px;background:#ffffff12;color:white;border-radius:6px}
+.panel-note{font-size:10px;line-height:1.6;color:#aebbb1;margin:12px 0 16px}
+.district-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.district-chip,.place-chip{padding:10px 11px;text-align:left;border:1px solid #ffffff20;border-radius:6px;background:#ffffff09;color:#eaf0e9;font-size:9px;letter-spacing:.7px}
+.district-chip.active,.place-chip.active{border-color:var(--green);background:#b6e36a18;color:var(--green)}
+.place-head{display:flex;justify-content:space-between;margin:19px 0 9px}
+.place-list{display:flex;flex-wrap:wrap;gap:7px}
+.place-chip{padding:8px 10px;font-size:9px}
+.panel-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff20;padding-top:13px;margin-top:17px;font-size:7px}
+.mini-map{display:none;position:absolute;z-index:3;right:20px;bottom:22px;width:220px;padding:9px;border:1px solid #ffffff35;border-radius:9px;background:#06110edb;backdrop-filter:blur(12px)}
+.mini-map.active{display:block}
+.mini-map-title{display:flex;justify-content:space-between;font-size:8px;letter-spacing:1.4px;color:#dce8dc;margin-bottom:5px}
+#radar-canvas{display:block;width:100%;height:auto;border-radius:4px;background:#13271f}
+.radar-legend{display:flex;align-items:center;gap:6px;font-size:7px;color:var(--green);letter-spacing:1px;margin-top:5px}
+.radar-legend i{width:6px;height:6px;border-radius:50%;background:#b6e36a;box-shadow:0 0 8px #b6e36a}
+.radar-legend span{margin-left:auto;color:#819387;font-size:6px}
+@media(max-width:700px){.topbar{align-items:flex-start;flex-wrap:wrap}.top-tools{order:3;width:100%;margin:8px 0 0;gap:5px}.top-tool{padding:8px 9px;font-size:7px}.top-status{margin-top:10px}.world-panel{top:116px;max-height:calc(100% - 132px);padding:15px}.mini-map{right:12px;bottom:150px;width:155px;padding:6px}.mini-map-title{font-size:7px}.radar-legend{font-size:6px}}
+@media(orientation:portrait) and (max-width:700px){.mini-map{bottom:140px}.world-panel{top:125px}}
