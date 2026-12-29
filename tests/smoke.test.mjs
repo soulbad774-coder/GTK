@@ -23,3 +23,6 @@ test('terrain blends meadow, soil, rock and snow colours',()=>{for(const layer o
 
 test('procedural sky, drifting clouds and valley mist are present',()=>{assert.match(main,/Himalayan sky dome/);assert.match(main,/clouds\.forEach/);assert.match(main,/mistBands/);});
 test('meadow wind shader and seasonal wildflowers are present',()=>{assert.match(scenery,/gtk-meadow-wind-v1/);assert.match(scenery,/wildflower patches/);assert.match(scenery,/flowerCount/);});
+
+test('distant mountains use volumetric terrain geometry rather than flat ridge cards',()=>{assert.match(main,/Distant 3D Himalayan massif/);assert.match(main,/function mountainRange/);assert.match(main,/BufferGeometry/);assert.match(main,/cols=180,rows=90/);});
+test('third-person camera uses a wider perspective and closer follow distance',()=>{assert.match(main,/PerspectiveCamera\(68/);assert.match(main,/distance=run\?7\.2:8\.2/);});
