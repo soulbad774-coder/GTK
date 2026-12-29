@@ -56,8 +56,8 @@ export function createScenerySystem(THREE,scene,heightAt,roadCurve){
  const windUniform={value:0};
  grassMat.onBeforeCompile=shader=>{
   shader.uniforms.gtkWindTime=windUniform;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nuniform float gtkWindTime;');
-  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\ntransformed.x += sin(gtkWindTime*1.7 + position.y*3.2 + position.x*2.1)*0.055*position.y;');
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float gtkWindTime;');
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x += sin(gtkWindTime*1.7 + position.y*3.2 + position.x*2.1)*0.055*position.y;');
  };
  grassMat.customProgramCacheKey=()=> 'gtk-meadow-wind-v1';
  const grass=new THREE.InstancedMesh(grassGeo,grassMat,620);let grassCount=0;tries=0;
