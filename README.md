@@ -4,7 +4,7 @@ A free-to-play, browser-based 3D open-world game inspired by Kashmir. Target pla
 
 ## Current prototype
 - Responsive cinematic title/menu screen
-- Three.js WebGL scene with procedural mountain ridgelines, lake, pine forest and a third-person player placeholder
+- Three.js WebGL scene with procedural mountain ridgelines, lake, pine forest, winding asphalt road with edge/centre markings, and illustrative roadside cabins
 - Desktop keyboard movement (WASD / arrow keys)
 - Touch joystick for Android movement
 - Drag-to-look third-person camera
