@@ -17,6 +17,54 @@ function ridge(z,height,color,width,seed){const points=[];for(let i=0;i<=32;i++)
 ridge(-28,19,0x536b66,100,2);ridge(-42,27,0x718b83,115,4);ridge(-58,34,0xa7b9b0,130,7);
 const lake=new THREE.Mesh(new THREE.PlaneGeometry(75,25),new THREE.MeshStandardMaterial({color:0x477f83,roughness:.22,metalness:.18}));lake.rotation.x=-Math.PI/2;lake.position.set(0,.02,-12);scene.add(lake);
 const shore=new THREE.Mesh(new THREE.BoxGeometry(78,.16,1.6),new THREE.MeshStandardMaterial({color:0x9a9878}));shore.position.set(0,.04,1);scene.add(shore);
+// Winding mountain road: procedural prototype geometry, not surveyed real-world geography.
+const roadCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-34,.025,49),new THREE.Vector3(-23,.025,34),new THREE.Vector3(-10,.025,22),
+ new THREE.Vector3(1,.025,8),new THREE.Vector3(13,.025,-3),new THREE.Vector3(24,.025,-17),
+ new THREE.Vector3(37,.025,-31)
+]);
+function ribbon(curve,width,material,segments=180){
+ const positions=[],indices=[];
+ for(let i=0;i<=segments;i++){
+  const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
+  const nx=-tan.z,nz=tan.x,len=Math.hypot(nx,nz)||1;
+  positions.push(p.x-nx/len*width/2,p.y,p.z-nz/len*width/2,p.x+nx/len*width/2,p.y,p.z+nz/len*width/2);
+  if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d);}
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();
+ const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+}
+ribbon(roadCurve,7.4,new THREE.MeshStandardMaterial({color:0x343a38,roughness:.96,side:THREE.DoubleSide}));
+const roadEdgeMat=new THREE.MeshStandardMaterial({color:0xc5c1a7,roughness:.8});
+const centerMat=new THREE.MeshStandardMaterial({color:0xe1d6a7,roughness:.8});
+function roadStrip(offset,width,material){
+ const shifted=new THREE.CatmullRomCurve3(roadCurve.getPoints(180).map((p,i)=>{
+  const t=i/180,tan=roadCurve.getTangentAt(t),nx=-tan.z,nz=tan.x,len=Math.hypot(nx,nz)||1;
+  return new THREE.Vector3(p.x+nx/len*offset,p.y+.035,p.z+nz/len*offset);
+ }));
+ return ribbon(shifted,width,material,180);
+}
+roadStrip(-3.35,.13,roadEdgeMat);roadStrip(3.35,.13,roadEdgeMat);
+for(let i=0;i<62;i++){
+ const t=.025+i*.015;if(t>.96)break;
+ const p=roadCurve.getPointAt(t),tan=roadCurve.getTangentAt(t);
+ const dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,.72),centerMat);
+ dash.position.set(p.x,.075,p.z);dash.rotation.y=Math.atan2(tan.x,tan.z);scene.add(dash);
+}
+// Small roadside homes establish scale; these are illustrative procedural buildings.
+function addCabin(x,z,rotation=0){
+ const group=new THREE.Group();
+ const walls=new THREE.Mesh(new THREE.BoxGeometry(4.2,2.5,3.5),new THREE.MeshStandardMaterial({color:0x9b8b70,roughness:1}));
+ walls.position.y=1.25;walls.castShadow=true;walls.receiveShadow=true;group.add(walls);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(3.25,1.65,4),new THREE.MeshStandardMaterial({color:0x39443b,roughness:1}));
+ roof.position.y=3.25;roof.rotation.y=Math.PI/4;roof.castShadow=true;group.add(roof);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.75,1.55,.08),new THREE.MeshStandardMaterial({color:0x49372b}));
+ door.position.set(0,.78,1.79);group.add(door);
+ const windowMat=new THREE.MeshStandardMaterial({color:0x253e42,metalness:.2,roughness:.25});
+ for(const wx of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.BoxGeometry(.7,.65,.09),windowMat);w.position.set(wx,1.65,1.79);group.add(w);}
+ group.position.set(x,0,z);group.rotation.y=rotation;scene.add(group);
+}
+addCabin(-17,5,-.35);addCabin(-23,11,-.5);addCabin(22,9,.55);
 const trunkGeo=new THREE.CylinderGeometry(.09,.15,1,5),crownGeo=new THREE.ConeGeometry(.72,2.2,6),trunkMat=new THREE.MeshStandardMaterial({color:0x594633}),crownMat=new THREE.MeshStandardMaterial({color:0x244b38});
 const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,180),crowns=new THREE.InstancedMesh(crownGeo,crownMat,180),dummy=new THREE.Object3D();
 for(let i=0;i<180;i++){const x=(Math.random()-.5)*90,z=5+Math.random()*55;if(Math.abs(x)<7&&z<24)continue;const h=.8+Math.random()*.8;dummy.position.set(x,h*.5,z);dummy.scale.set(1,h,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+1;dummy.scale.setScalar(.7+Math.random()*.5);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);}scene.add(trunks,crowns);
