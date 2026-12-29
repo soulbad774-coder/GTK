@@ -16,4 +16,7 @@ test('mission update is connected to gameplay HUD',()=>{assert.match(main,/missi
 
 const scenery=await readFile(new URL('../src/scenery.js',import.meta.url),'utf8');
 test('visual scenery includes terrain-aligned instanced forest and rock detail',()=>{assert.match(scenery,/createScenerySystem/);assert.match(scenery,/heightAt\(x,z\)/);assert.match(scenery,/InstancedMesh/);assert.match(scenery,/trees:count/);assert.match(main,/scenery\.update/);});
-test('render pipeline uses higher quality shadows and colour output',()=>{assert.match(main,/SRGBColorSpace/);assert.match(main,/2048,2048/);assert.match(world,/SEGMENTS=32/);});
+test('render pipeline uses higher quality shadows and colour output',()=>{assert.match(main,/SRGBColorSpace/);assert.match(main,/2048,2048/);assert.match(world,/SEGMENTS=48/);});
+test('Kashmir scenery includes broadleaf chinars and meadow ground detail',()=>{assert.match(scenery,/chinar grove/);assert.match(scenery,/chinarCount/);assert.match(scenery,/grassCount/);});
+test('lake uses animated water shader',()=>{assert.match(main,/gtk-water-waves-v1/);assert.match(main,/waterUniforms\.uTime/);assert.match(main,/MeshPhysicalMaterial/);});
+test('terrain blends meadow, soil, rock and snow colours',()=>{for(const layer of ['meadow','soil','rock','snow'])assert.ok(world.includes(layer));});
