@@ -8,16 +8,37 @@ const canvas=$('#world'), hint=$('#hint'), menu=$('#menu');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9db8b0);
 scene.fog=new THREE.Fog(0x9db8b0,24,105);
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,220);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,520);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:matchMedia('(max-width:700px)').matches===false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-scene.add(new THREE.HemisphereLight(0xd9efff,0x354b3b,2));
-const sun=new THREE.DirectionalLight(0xffe3b4,3.1);sun.position.set(-12,20,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;sun.shadow.bias=-.00025;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xc8ddf0,0x29352b,1.15));
+const sun=new THREE.DirectionalLight(0xffe1bd,2.25);sun.position.set(-12,20,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.bias=-.00025;scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x536b50,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.15;ground.receiveShadow=true;scene.add(ground);
-function ridge(z,height,color,width,seed){const points=[];for(let i=0;i<=32;i++){const x=-width/2+i*width/32,y=height*(.35+Math.abs(Math.sin(i*.37+seed))*.45+Math.abs(Math.cos(i*.17+seed*2))*.2);points.push(new THREE.Vector2(x,y));}const shape=new THREE.Shape();shape.moveTo(points[0].x,0);points.forEach(p=>shape.lineTo(p.x,p.y));shape.lineTo(width/2,0);shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,32),new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide}));mesh.position.set(0,0,z);scene.add(mesh);}
-ridge(-28,19,0x536b66,100,2);ridge(-42,27,0x718b83,115,4);ridge(-58,34,0xa7b9b0,130,7);
+
+/* Distant 3D Himalayan massif: volumetric terrain, not flat silhouette cards. */
+function mountainRange(){
+ const width=260,depth=125,cols=180,rows=90,positions=[],colors=[],indices=[];
+ const peaks=[[-92,35,27,19],[-54,44,35,24],[-8,31,25,17],[42,49,34,25],[92,37,30,20]];
+ const noise=(x,z)=>Math.sin(x*.17+z*.11)*1.8+Math.cos(x*.09-z*.21)*1.4+Math.sin(x*.37+z*.29)*.65;
+ for(let iz=0;iz<=rows;iz++)for(let ix=0;ix<=cols;ix++){
+  const x=(ix/cols-.5)*width,z=-depth+iz/rows*depth;
+  let y=1.2+noise(x,z)*.6;
+  for(const [px,py,sx,sz] of peaks){const d=((x-px)/sx)**2+((z+65)/sz)**2;y+=py*Math.exp(-d*1.35);}
+  y=Math.max(.4,y);
+  positions.push(x,y,z);
+  const snowline=THREE.MathUtils.smoothstep(y,19,39);
+  const stone=new THREE.Color(0x555d59),ridgeGreen=new THREE.Color(0x53675a),snowTone=new THREE.Color(0xd7dedb);
+  const c=ridgeGreen.clone().lerp(stone,THREE.MathUtils.clamp((y-8)/28,0,.8)).lerp(snowTone,snowline);
+  const shade=.88+.12*Math.sin(x*.13+z*.18);c.multiplyScalar(shade);colors.push(c.r,c.g,c.b);
+  if(ix<cols&&iz<rows){const a=iz*(cols+1)+ix,b=a+1,c0=a+cols+1,d=c0+1;indices.push(a,c0,b,b,c0,d);}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,metalness:0,side:THREE.DoubleSide});
+ const mesh=new THREE.Mesh(geo,mat);mesh.position.z=-8;mesh.receiveShadow=true;scene.add(mesh);
+}
+mountainRange();
 
 /* Procedural Himalayan sky dome, soft sun glow and drifting cloud banks. */
 scene.background=null;
@@ -194,7 +215,7 @@ function daylightForSky(minutes){return (Math.sin((minutes/1440)*Math.PI*2-Math.
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);waterUniforms.uTime.value+=dt;const forward=(keys.has('w')||keys.has('arrowup')?-1:0)+(keys.has('s')||keys.has('arrowdown')?1:0)+input.y,right=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+input.x;let dx=right,dz=forward;const mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag;}
 const moving=mag>.08,run=(keys.has('shift')||sprintHeld)&&stamina>1&&moving,speed=run?9:4.8;
 sky.position.copy(camera.position);skyUniforms.sunDir.value.copy(sun.position).normalize();skyUniforms.top.value.setHSL(.56,.34,.24+daylightForSky(worldMinutes)*.24);skyUniforms.horizon.value.setHSL(.105,.34,.52+daylightForSky(worldMinutes)*.13);skyUniforms.sunColor.value.setHSL(.105,.72,.62);clouds.forEach(c=>{c.position.x+=c.userData.speed*dt;if(c.position.x>100)c.position.x=-100;});mistBands.forEach((b,i)=>{b.position.x=Math.sin(clock.elapsedTime*.025+i*1.7)*5+(i-1)*13;});if(started){worldMinutes=(worldMinutes+dt*2.5)%1440;const hh=Math.floor(worldMinutes/60),mm=Math.floor(worldMinutes%60);$('#game-clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');drawRadar();terrainSystem.update(player.position);scenery.update(player.position,dt);atmosphere.update(dt,player.position,worldMinutes);const missionState=missions.update(dt,player.position);$('#supply-count').textContent=missionState.collected+' / '+missionState.total;$('#interact-prompt').classList.toggle('visible',missionState.nearby);$('#interact').classList.toggle('visible',missionState.nearby);if(run)stamina=Math.max(0,stamina-23*dt);else stamina=Math.min(100,stamina+13*dt);if(jumpQueued&&onGround){velocityY=6.3;onGround=false;}jumpQueued=false;velocityY-=17*dt;player.position.y+=velocityY*dt;const sin=Math.sin(yaw),cos=Math.cos(yaw);player.position.x+=(dx*cos+dz*sin)*speed*dt;player.position.z+=(-dx*sin+dz*cos)*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,48);const groundY=terrainSystem.heightAt(player.position.x,player.position.z)+.16;if(player.position.y<=groundY){player.position.y=groundY;velocityY=0;onGround=true;}else onGround=false;if(moving){player.rotation.y=Math.atan2(dx,-dz)+yaw;walkTime+=dt*(run?13:8);body.position.y=.9+Math.abs(Math.sin(walkTime))*.055;}else{body.position.y=THREE.MathUtils.lerp(body.position.y,.9,.15);}$('#stamina-fill').style.width=stamina+'%';$('#player-state').textContent=run?'SPRINTING':moving?'MOVING':onGround?'EXPLORING':'AIRBORNE';}
-const target=new THREE.Vector3(player.position.x,player.position.y+2.1,player.position.z);const distance=run?8.5:9.5,offset=new THREE.Vector3(Math.sin(yaw)*distance,4.4+pitch*5,Math.cos(yaw)*distance);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));renderer.render(scene,camera);}
+const target=new THREE.Vector3(player.position.x,player.position.y+2.1,player.position.z);const distance=run?7.2:8.2,offset=new THREE.Vector3(Math.sin(yaw)*distance,3.25+pitch*4,Math.cos(yaw)*distance);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.05,0)));renderer.render(scene,camera);}
 animate();
 // Play the supplied cinematic intro while the world initializes.
 const boot=$('#boot'),introVideo=$('#intro-video'),bootFill=$('#boot-progress-fill'),bootStatus=$('#boot-status'),bootSound=$('#boot-sound');
