@@ -1,6 +1,6 @@
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-const CHUNK_SIZE=40,CHUNK_RADIUS=2,SEGMENTS=32;
+const CHUNK_SIZE=40,CHUNK_RADIUS=2,SEGMENTS=48;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makeHeightSampler(roadCurve){
  const roadPoints=roadCurve.getPoints(180);
@@ -10,9 +10,9 @@ function makeHeightSampler(roadCurve){
   const roadBlend=clamp(nearest/10,0,1);
   const lakeFlat=(Math.abs(x)<40&&z>-25&&z<-2);
   const cabinFlat=[[-17,5],[-23,11],[22,9]].some(([cx,cz])=>Math.hypot(x-cx,z-cz)<5.5);
-  const broad=Math.sin(x*.075+z*.027)*1.1+Math.cos(z*.09-x*.043)*.8;
-  const rolling=Math.sin(x*.19)*Math.cos(z*.16)*.65+Math.sin(x*.41+z*.23)*.16+Math.cos(z*.37-x*.29)*.12;
-  const ridge=Math.max(0,Math.sin(x*.032+z*.018))*1.2;
+  const broad=Math.sin(x*.075+z*.027)*1.45+Math.cos(z*.09-x*.043)*1.05;
+  const rolling=Math.sin(x*.19)*Math.cos(z*.16)*.92+Math.sin(x*.41+z*.23)*.24+Math.cos(z*.37-x*.29)*.18;
+  const ridge=Math.max(0,Math.sin(x*.032+z*.018))*1.8;
   const raw=broad+rolling+ridge;
   if(lakeFlat||cabinFlat)return -.16;
   return -.16+raw*roadBlend;
@@ -20,15 +20,19 @@ function makeHeightSampler(roadCurve){
 }
 export function createTerrainSystem(THREE,scene,roadCurve){
  const heightAt=makeHeightSampler(roadCurve),chunks=new Map(),material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
- const base=new THREE.Color(0x496347),high=new THREE.Color(0x777b69),snow=new THREE.Color(0xc4cbc4);
+ const grass=new THREE.Color(0x526b43),meadow=new THREE.Color(0x788052),soil=new THREE.Color(0x665b45),rock=new THREE.Color(0x77786f),snow=new THREE.Color(0xd5dedc);
  function buildChunk(cx,cz){
   const positions=[],colors=[],indices=[];
   for(let z=0;z<=SEGMENTS;z++)for(let x=0;x<=SEGMENTS;x++){
    const lx=(x/SEGMENTS-.5)*CHUNK_SIZE,lz=(z/SEGMENTS-.5)*CHUNK_SIZE,wx=cx*CHUNK_SIZE+lx,wz=cz*CHUNK_SIZE+lz,y=heightAt(wx,wz);
    positions.push(lx,y,lz);
-   const color=base.clone().lerp(high,clamp((y+0.1)/2.8,0,.65));
-   if(y>1.65)color.lerp(snow,clamp((y-1.65)/1.7,0,.8));
-   const variation=.94+((Math.sin(wx*1.71+wz*.61)*Math.cos(wz*1.13))*.06);color.multiplyScalar(variation);colors.push(color.r,color.g,color.b);
+   const slope=Math.hypot(heightAt(wx+1,wz)-heightAt(wx-1,wz),heightAt(wx,wz+1)-heightAt(wx,wz-1));
+   const detail=(Math.sin(wx*.72+Math.sin(wz*.31))*Math.cos(wz*.63+wx*.17)+Math.sin((wx+wz)*1.9)*.22);
+   const color=grass.clone().lerp(meadow,clamp(.38+detail*.22,0,.8));
+   color.lerp(soil,clamp((y+1.1)*.12,0,.42));
+   color.lerp(rock,clamp((slope-.28)*1.9,0,.72));
+   if(y>2.2)color.lerp(snow,clamp((y-2.2)/2.4,0,.94));
+   const variation=.91+detail*.055;color.multiplyScalar(variation);colors.push(color.r,color.g,color.b);
    if(x<SEGMENTS&&z<SEGMENTS){const a=z*(SEGMENTS+1)+x,b=a+1,c=a+SEGMENTS+1,d=c+1;indices.push(a,c,b,b,c,d);}
   }
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
