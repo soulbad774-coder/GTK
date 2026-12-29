@@ -53,6 +53,13 @@ export function createScenerySystem(THREE,scene,heightAt,roadCurve){
  scene.add(chinarTrunks,crownA,crownB,crownC);
  // Low meadow grass clusters add close-range detail without individual draw calls.
  const grassGeo=new THREE.ConeGeometry(.12,.62,4),grassMat=new THREE.MeshStandardMaterial({color:0x71834b,roughness:1});
+ const windUniform={value:0};
+ grassMat.onBeforeCompile=shader=>{
+  shader.uniforms.gtkWindTime=windUniform;
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nuniform float gtkWindTime;');
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\ntransformed.x += sin(gtkWindTime*1.7 + position.y*3.2 + position.x*2.1)*0.055*position.y;');
+ };
+ grassMat.customProgramCacheKey=()=> 'gtk-meadow-wind-v1';
  const grass=new THREE.InstancedMesh(grassGeo,grassMat,620);let grassCount=0;tries=0;
  while(grassCount<620&&tries<5000){
   tries++;const x=(random()-.5)*100,z=-8+random()*75;if(clearSpot(x,z))continue;
@@ -62,7 +69,12 @@ export function createScenerySystem(THREE,scene,heightAt,roadCurve){
  }
  grass.count=grassCount;grass.castShadow=false;grass.receiveShadow=true;scene.add(grass);
 
+ // Small seasonal wildflower patches break up the meadow colour at low cost.
+ const flowerGeo=new THREE.ConeGeometry(.075,.22,5),flowerMat=new THREE.MeshStandardMaterial({color:0xd9c58b,roughness:.8});
+ const flowers=new THREE.InstancedMesh(flowerGeo,flowerMat,150);let flowerCount=0;tries=0;
+ while(flowerCount<150&&tries<1800){tries++;const x=(random()-.5)*90,z=-7+random()*70;if(clearSpot(x,z))continue;const y=heightAt(x,z),s=.5+random()*.55;dummy.position.set(x,y+.11*s,z);dummy.rotation.set(0,random()*6.28,0);dummy.scale.set(s,s,s);dummy.updateMatrix();flowers.setMatrixAt(flowerCount++,dummy.matrix);}
+ flowers.count=flowerCount;scene.add(flowers);
  const near=new THREE.Vector3();
- function update(player){near.set(player.x,0,player.z);const d=near.distanceTo(new THREE.Vector3(0,0,0));const fade=clamp(1-d/150,.72,1);pines.material.opacity=fade;}
- return {update,counts:{trees:count,chinars:chinarCount,rocks:rockCount,bushes:bushCount,grass:grassCount}};
+ function update(player,dt=0){windUniform.value+=dt;near.set(player.x,0,player.z);const d=near.distanceTo(new THREE.Vector3(0,0,0));const fade=clamp(1-d/150,.72,1);pines.material.opacity=fade;}
+ return {update,counts:{trees:count,chinars:chinarCount,rocks:rockCount,bushes:bushCount,grass:grassCount,flowers:flowerCount}};
 }
