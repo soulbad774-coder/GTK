@@ -13,7 +13,9 @@ A free-to-play, browser-based 3D open-world game inspired by Kashmir. Target pla
 - Kashmir Division district directory covering all 10 districts and curated landmark/place lists
 - District/place browser panel with destination label selection
 - Schematic live player radar/minimap and in-game clock
-- Chunk-streamed procedural rolling terrain with deterministic vertex colours and road/cabin clear zones
+- Chunk-streamed procedural rolling terrain with higher mesh detail and deterministic vertex colours
+- Terrain-aligned instanced pine forest, boulder fields and low shrubs for richer environmental depth
+- Sharper 2048px sun shadow map, tuned ACES colour output and refined cinematic contrast
 - Day/night lighting cycle with dynamic sky/fog tint
 - Snow/rain particle ambience and weather-driven visibility
 - Local weather presets (clear, cloudy, fog, snow, rain); not connected to a live weather provider
@@ -41,4 +43,4 @@ The district directory is a curated name catalogue, not an imported GIS boundary
 - Browser/device testing and performance profiling
 
 ## Important
-This remains an early playable foundation, not the completed open world. The current mountain/lake scene is procedural placeholder scenery and is not yet a geographically accurate Kashmir map. Real-time weather and multiplayer require backend/API configuration and must be tested against free-tier limits. All third-party geographic data and assets will retain their required attribution and license notices.
+This remains an early playable foundation, not the completed open world. Vegetation and rocks are procedural scenery placed against the prototype terrain, not surveyed ecological data. The current mountain/lake scene is procedural placeholder scenery and is not yet a geographically accurate Kashmir map. Real-time weather and multiplayer require backend/API configuration and must be tested against free-tier limits. All third-party geographic data and assets will retain their required attribution and license notices.

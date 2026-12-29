@@ -1,6 +1,6 @@
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-const CHUNK_SIZE=40,CHUNK_RADIUS=2,SEGMENTS=24;
+const CHUNK_SIZE=40,CHUNK_RADIUS=2,SEGMENTS=32;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makeHeightSampler(roadCurve){
  const roadPoints=roadCurve.getPoints(180);
@@ -11,7 +11,7 @@ function makeHeightSampler(roadCurve){
   const lakeFlat=(Math.abs(x)<40&&z>-25&&z<-2);
   const cabinFlat=[[-17,5],[-23,11],[22,9]].some(([cx,cz])=>Math.hypot(x-cx,z-cz)<5.5);
   const broad=Math.sin(x*.075+z*.027)*1.1+Math.cos(z*.09-x*.043)*.8;
-  const rolling=Math.sin(x*.19)*Math.cos(z*.16)*.65;
+  const rolling=Math.sin(x*.19)*Math.cos(z*.16)*.65+Math.sin(x*.41+z*.23)*.16+Math.cos(z*.37-x*.29)*.12;
   const ridge=Math.max(0,Math.sin(x*.032+z*.018))*1.2;
   const raw=broad+rolling+ridge;
   if(lakeFlat||cabinFlat)return -.16;

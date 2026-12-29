@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/main.js && node --check src/world.js && node --check src/missions.js",
+    "check": "node --check src/main.js && node --check src/world.js && node --check src/missions.js && node --check src/scenery.js",
     "test": "node --test"
   }
 }

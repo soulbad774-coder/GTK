@@ -13,3 +13,7 @@ test('guest settings persist locally without an account',()=>{assert.match(main,
 const missions=await readFile(new URL('../src/missions.js',import.meta.url),'utf8');
 test('side mission has five persistent supply pickups and interaction',()=>{assert.match(missions,/SUPPLY_POINTS/);assert.match(missions,/gtk-supply-mission-v1/);assert.match(missions,/function interact/);assert.match(main,/missions\.interact/);assert.match(html,/id="interact"/);});
 test('mission update is connected to gameplay HUD',()=>{assert.match(main,/missions\.update/);assert.match(main,/supply-count/);});
+
+const scenery=await readFile(new URL('../src/scenery.js',import.meta.url),'utf8');
+test('visual scenery includes terrain-aligned instanced forest and rock detail',()=>{assert.match(scenery,/createScenerySystem/);assert.match(scenery,/heightAt\(x,z\)/);assert.match(scenery,/InstancedMesh/);assert.match(scenery,/trees:count/);assert.match(main,/scenery\.update/);});
+test('render pipeline uses higher quality shadows and colour output',()=>{assert.match(main,/SRGBColorSpace/);assert.match(main,/2048,2048/);assert.match(world,/SEGMENTS=32/);});
