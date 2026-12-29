@@ -13,19 +13,26 @@ A free-to-play, browser-based 3D open-world game inspired by Kashmir. Target pla
 - Kashmir Division district directory covering all 10 districts and curated landmark/place lists
 - District/place browser panel with destination label selection
 - Schematic live player radar/minimap and in-game clock
-- Local visual ambience switcher (clear, cloudy, fog, snow, rain); this is a manual visual preview, not live weather data
+- Chunk-streamed procedural rolling terrain with deterministic vertex colours and road/cabin clear zones
+- Day/night lighting cycle with dynamic sky/fog tint
+- Snow/rain particle ambience and weather-driven visibility
+- Local weather presets (clear, cloudy, fog, snow, rain); not connected to a live weather provider
+- Guest nickname, graphics quality and look sensitivity settings saved locally
 - Keyboard shortcuts: M map, J districts, T weather, Escape close panels
 - Return-to-menu control and responsive touch layout
 
 ## Run locally
+
+Requires Node.js 20+ for validation. Run `npm run check` and `npm test` to validate source and prototype wiring.
 Serve this folder with any static HTTP server, then open the local URL. ES modules require HTTP(S), not file://.
 
 ## Data and prototype limitations
-The district directory is a curated name catalogue, not an imported GIS boundary/road dataset. The radar is schematic and not geographically scaled. District selection currently changes the directory and destination label only; it does not teleport the player between real districts. Weather controls are local visual presets and are not connected to a live weather provider.
+The district directory is a curated name catalogue, not an imported GIS boundary/road dataset. Terrain is procedural and chunk-streamed, not elevation data derived from a real DEM. The radar is schematic and not geographically scaled. District selection currently changes the directory and destination label only; it does not teleport the player between real districts. Weather controls are local visual presets and are not connected to a live weather provider.
 
 ## Next development milestones
 - Real Kashmir geographic data and district/town coverage
-- Better terrain, roads, buildings, landmarks and optimized world streaming
+- Import licensed Kashmir GIS boundaries, road networks and digital elevation models
+- Expand procedural terrain with surveyed landmark placement and optimized world streaming
 - Original supplied GTK logo and loading video/music (assets to be added when available in the repository)
 - Guest save, missions, vehicles, location-based weather, multiplayer and social systems
 - Browser/device testing and performance profiling

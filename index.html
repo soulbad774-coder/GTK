@@ -20,7 +20,7 @@
     <div class="vignette"></div>
     <header class="topbar">
       <a class="brand" href="#" aria-label="GTK home"><b>GTK</b><span>GRAND THEFT KASHMIR</span></a>
-      <div class="top-tools"><button id="district-open" class="top-tool">DISTRICTS</button><button id="map-open" class="top-tool">WORLD MAP</button><button id="weather-toggle" class="top-tool">WEATHER: CLEAR</button></div>
+      <div class="top-tools"><button id="district-open" class="top-tool">DISTRICTS</button><button id="map-open" class="top-tool">WORLD MAP</button><button id="weather-toggle" class="top-tool">WEATHER: CLEAR</button><button id="settings-open" class="top-tool">SETTINGS</button></div>
       <div class="top-status"><span class="live-dot"></span><span id="world-status">WORLD PREVIEW</span></div>
     </header>
     <section id="world-panel" class="world-panel" aria-label="Kashmir world explorer">
@@ -30,6 +30,17 @@
       <div class="place-head"><span id="place-district">SRINAGAR</span><span>PLACES & LANDMARKS</span></div>
       <div id="place-list" class="place-list"></div>
       <div class="panel-foot"><span id="selected-place">DESTINATION: NOT SET</span><span>MAP DATA: PREVIEW</span></div>
+    </section>
+    <section id="settings-panel" class="settings-panel" aria-label="Game settings">
+      <div class="panel-head"><div><small>PLAYER CONFIGURATION</small><h2>WORLD SETTINGS</h2></div><button id="settings-close" class="panel-close" aria-label="Close settings">×</button></div>
+      <label class="setting-label" for="player-name">GUEST PLAYER NAME</label>
+      <input id="player-name" class="setting-input" maxlength="18" autocomplete="nickname" placeholder="Enter nickname" />
+      <label class="setting-label" for="quality-select">GRAPHICS QUALITY</label>
+      <select id="quality-select" class="setting-input"><option value="low">LOW · PERFORMANCE</option><option value="medium" selected>MEDIUM · BALANCED</option><option value="high">HIGH · VISUALS</option></select>
+      <label class="setting-label" for="sensitivity">LOOK SENSITIVITY <span id="sensitivity-value">1.0×</span></label>
+      <input id="sensitivity" type="range" min="0.5" max="2" step="0.1" value="1" />
+      <button id="save-settings" class="settings-save">SAVE GUEST SETTINGS</button>
+      <p class="settings-note">Guest settings are stored in this browser only. Clearing browser data may erase them.</p>
     </section>
     <div id="mini-map" class="mini-map"><div class="mini-map-title">WORLD RADAR <span id="game-clock">12:00</span></div><canvas id="radar-canvas" width="220" height="150"></canvas><div class="radar-legend"><i></i> YOU <span>SCHEMATIC · NOT TO SCALE</span></div></div>
     <section id="menu" class="hero">

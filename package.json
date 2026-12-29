@@ -1,0 +1,10 @@
+{
+  "name": "gtk-grand-theft-kashmir",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/main.js && node --check src/world.js",
+    "test": "node --test"
+  }
+}

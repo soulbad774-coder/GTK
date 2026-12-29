@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const main=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+const world=await readFile(new URL('../src/world.js',import.meta.url),'utf8');
+test('game shell exposes world and settings controls',()=>{for(const id of ['world','district-open','map-open','weather-toggle','settings-open','settings-panel','radar-canvas','touch-controls'])assert.match(html,new RegExp('id="'+id+'"'));});
+test('world systems are connected to the game loop',()=>{assert.match(main,/createTerrainSystem/);assert.match(main,/createAtmosphereSystem/);assert.match(main,/terrainSystem\.update/);assert.match(main,/atmosphere\.update/);});
+test('terrain uses deterministic chunked geometry and bounded streaming',()=>{assert.match(world,/CHUNK_RADIUS=2/);assert.match(world,/buildChunk/);assert.match(world,/geometry\.dispose/);});
+test('weather effects and day-night lighting are available',()=>{for(const feature of ['SNOW','RAIN','sun.intensity','scene.fog'])assert.ok(world.includes(feature));});
+test('guest settings persist locally without an account',()=>{assert.match(main,/gtk-guest-settings/);assert.match(main,/localStorage\.setItem/);});
